@@ -1,0 +1,22 @@
+{
+  "domain": "spora",
+  "name": "Spora",
+  "after_dependencies": [
+    "energy",
+    "recorder"
+  ],
+  "codeowners": [
+    "@sporanetwork-ai/maintainers"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "application_credentials"
+  ],
+  "documentation": "https://github.com/sporanetwork-ai/spora-homeassistant",
+  "integration_type": "service",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/sporanetwork-ai/spora-homeassistant/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.8.3"
+}

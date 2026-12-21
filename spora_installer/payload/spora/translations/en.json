@@ -1,0 +1,93 @@
+{
+  "config": {
+    "step": {
+      "reauth_confirm": {
+        "title": "Link Spora again",
+        "description": "Spora no longer accepts this home's link. Sign in to Spora again to continue."
+      },
+      "hassio_confirm": {
+        "title": "Link Spora",
+        "description": "Spora is installed. Sign in to Spora and choose the home to link.\n\nSpora receives the list of this home's sensors of the kinds it supports – with their names, Home Assistant ids, kinds and rooms – the devices they belong to and your Energy setup, so you can choose which ones it follows. The list is sent again after changes and when Spora asks for it. Readings, and up to 90 days of their history, are sent only for the sensors you choose. Spora only reads: it never controls anything."
+      }
+    },
+    "abort": {
+      "not_configured": "Spora for Home Assistant is in early testing and not open yet.",
+      "already_configured": "This Spora home is already linked.",
+      "reauth_successful": "Spora is linked again.",
+      "wrong_home": "That is a different Spora home than the one linked before.",
+      "oauth_error": "Spora sent something Home Assistant could not use.",
+      "oauth_failed": "Linking Spora failed. Try again.",
+      "oauth_unauthorized": "Spora refused the link.",
+      "oauth_timeout": "Spora took too long to answer.",
+      "user_rejected_authorize": "Linking was cancelled.",
+      "authorize_url_timeout": "Could not prepare the link to Spora.",
+      "no_url_available": "Home Assistant needs its own address set to link Spora.",
+      "missing_configuration": "Spora for Home Assistant is in early testing and not open yet.",
+      "single_instance_allowed": "Spora is already set up."
+    },
+    "create_entry": {
+      "default": "Spora is linked.",
+      "open_app": "Spora is linked. [Open Spora]({app_url}) to choose which sensors it follows."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connection": {
+        "name": "Connection",
+        "state_attributes": {
+          "last_sent": {
+            "name": "Last sent"
+          },
+          "problem": {
+            "name": "Problem",
+            "state": {
+              "key_refused": "Spora refused the key after a renewal",
+              "update_required": "Spora needs a newer version of this integration",
+              "slowed_down": "Spora asked to wait",
+              "description_refused": "Spora refused the list of sensors"
+            }
+          },
+          "refused": {
+            "name": "Messages refused"
+          }
+        }
+      }
+    },
+    "sensor": {
+      "followed": {
+        "name": "Followed sensors",
+        "unit_of_measurement": "sensors",
+        "state_attributes": {
+          "entities": {
+            "name": "Sensors"
+          },
+          "more": {
+            "name": "And more"
+          }
+        }
+      },
+      "waiting": {
+        "name": "Readings waiting",
+        "unit_of_measurement": "readings"
+      }
+    }
+  },
+  "issues": {
+    "no_sensors_followed": {
+      "title": "Spora follows no sensors yet",
+      "description": "Spora is linked to this home, but no sensor is chosen yet, so no readings are sent. [Open Spora]({app_url}) to choose which sensors it follows.\n\nThis notice goes away by itself once Spora follows at least one sensor."
+    },
+    "no_sensors_followed_no_link": {
+      "title": "Spora follows no sensors yet",
+      "description": "Spora is linked to this home, but no sensor is chosen yet, so no readings are sent. Open the Spora app to choose which sensors it follows.\n\nThis notice goes away by itself once Spora follows at least one sensor."
+    },
+    "update_required": {
+      "title": "Spora needs an update",
+      "description": "Spora no longer accepts this version of its integration, so no readings are sent for now. Update Spora in Home Assistant, then restart; your link and your choices are kept."
+    },
+    "update_recommended": {
+      "title": "An update for Spora is available",
+      "description": "A newer version of the Spora integration is available. Spora keeps working for now; update it when you can."
+    }
+  }
+}

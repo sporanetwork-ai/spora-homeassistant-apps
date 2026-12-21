@@ -1,0 +1,64 @@
+#include <tunables/global>
+
+# What the Spora installer may touch. It is given Home Assistant's whole
+# configuration folder (that is the only way an app can reach
+# custom_components), and this profile narrows it to Spora's own folder: the
+# rest of the configuration – secrets.yaml, the database, other integrations –
+# is out of reach of the installer's script.
+profile spora_installer flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  # The container's own start-up (S6-Overlay), as in Home Assistant's template
+  file,
+  signal (send) set=(kill,term,int,hup,cont),
+
+  # The installer itself runs under the narrow profile below
+  /run.sh cx -> installer,
+
+  profile installer flags=(attach_disconnected,mediate_deleted) {
+    #include <abstractions/base>
+
+    signal (receive) peer=*_spora_installer,
+
+    # Talking to Home Assistant and the Supervisor on this machine
+    network inet stream,
+    network inet dgram,
+    network inet6 stream,
+    network inet6 dgram,
+    network unix stream,
+
+    # Programs and libraries of the image (read and run, never write)
+    /run.sh r,
+    /install_integration.sh rix,
+    /usr/bin/with-contenv rix,
+    /usr/bin/bashio rix,
+    /usr/lib/bashio/** rix,
+    /command/** rix,
+    /package/** rix,
+    /bin/** rix,
+    /usr/bin/** rix,
+    /lib/** rm,
+    /usr/lib/** rm,
+    /etc/** r,
+    /proc/** r,
+    /sys/fs/cgroup/** r,
+    /dev/null rw,
+    /dev/tty rw,
+    /dev/urandom r,
+    /dev/random r,
+
+    # The container's own scratch space
+    /tmp/** rwk,
+    /run/** rwk,
+    /data/** rw,
+
+    # What it is for: the integration it carries, and Spora's folder in Home Assistant
+    /payload/** r,
+    /homeassistant/ r,
+    /homeassistant/custom_components/ rw,
+    /homeassistant/custom_components/spora/ rw,
+    /homeassistant/custom_components/spora/** rwlk,
+    /homeassistant/.spora_installer/ rw,
+    /homeassistant/.spora_installer/** rwlk,
+  }
+}

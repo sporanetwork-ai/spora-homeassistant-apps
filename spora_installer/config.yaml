@@ -1,0 +1,18 @@
+name: "Spora installer"
+version: "0.8.3"
+slug: spora_installer
+description: "Puts the Spora integration into Home Assistant (early testing). Spora only reads: it never controls anything."
+url: "https://sporanetwork.ai"
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: manual
+init: false
+homeassistant_api: true
+discovery:
+  - spora
+map:
+  - type: homeassistant_config
+    read_only: False
+image: "ghcr.io/sporanetwork-ai/spora-installer"

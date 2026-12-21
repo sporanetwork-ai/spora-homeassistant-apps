@@ -1,0 +1,93 @@
+{
+  "config": {
+    "step": {
+      "reauth_confirm": {
+        "title": "Relier Spora à nouveau",
+        "description": "Spora n'accepte plus le lien de cette maison. Reconnectez-vous à Spora pour continuer."
+      },
+      "hassio_confirm": {
+        "title": "Relier Spora",
+        "description": "Spora est installé. Connectez-vous à Spora et choisissez la maison à relier.\n\nSpora reçoit la liste des capteurs de cette maison des types qu’il prend en charge – avec leurs noms, identifiants Home Assistant, types et pièces –, les appareils auxquels ils appartiennent et votre configuration Énergie, pour que vous choisissiez ceux qu’il suit. La liste est renvoyée après des changements et quand Spora la redemande. Les relevés, et jusqu’à 90 jours de leur historique, ne sont envoyés que pour les capteurs choisis. Spora ne fait que lire : il ne commande jamais rien."
+      }
+    },
+    "abort": {
+      "not_configured": "Spora pour Home Assistant est en phase de test et n'est pas encore ouvert.",
+      "already_configured": "Cette maison Spora est déjà reliée.",
+      "reauth_successful": "Spora est de nouveau relié.",
+      "wrong_home": "Ce n'est pas la maison Spora reliée précédemment.",
+      "oauth_error": "Spora a envoyé une réponse inutilisable.",
+      "oauth_failed": "La liaison avec Spora a échoué. Réessayez.",
+      "oauth_unauthorized": "Spora a refusé la liaison.",
+      "oauth_timeout": "Spora a mis trop de temps à répondre.",
+      "user_rejected_authorize": "La liaison a été annulée.",
+      "authorize_url_timeout": "Impossible de préparer le lien vers Spora.",
+      "no_url_available": "Home Assistant doit connaître sa propre adresse pour relier Spora.",
+      "missing_configuration": "Spora pour Home Assistant est en phase de test et n'est pas encore ouvert.",
+      "single_instance_allowed": "Spora est déjà configuré."
+    },
+    "create_entry": {
+      "default": "Spora est relié.",
+      "open_app": "Spora est relié. [Ouvrez Spora]({app_url}) pour choisir les capteurs qu’il suit."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connection": {
+        "name": "Connexion",
+        "state_attributes": {
+          "last_sent": {
+            "name": "Dernier envoi"
+          },
+          "problem": {
+            "name": "Problème",
+            "state": {
+              "key_refused": "Spora a refusé la clé après son renouvellement",
+              "update_required": "Spora demande une version plus récente de cette intégration",
+              "slowed_down": "Spora a demandé de patienter",
+              "description_refused": "Spora a refusé la liste des capteurs"
+            }
+          },
+          "refused": {
+            "name": "Messages refusés"
+          }
+        }
+      }
+    },
+    "sensor": {
+      "followed": {
+        "name": "Capteurs suivis",
+        "unit_of_measurement": "capteurs",
+        "state_attributes": {
+          "entities": {
+            "name": "Capteurs"
+          },
+          "more": {
+            "name": "Et d’autres"
+          }
+        }
+      },
+      "waiting": {
+        "name": "Relevés en attente",
+        "unit_of_measurement": "relevés"
+      }
+    }
+  },
+  "issues": {
+    "no_sensors_followed": {
+      "title": "Spora ne suit encore aucun capteur",
+      "description": "Spora est relié à cette maison, mais aucun capteur n’est choisi : aucun relevé n’est envoyé. [Ouvrez Spora]({app_url}) pour choisir les capteurs qu’il suit.\n\nCet avis disparaît de lui-même dès que Spora suit au moins un capteur."
+    },
+    "no_sensors_followed_no_link": {
+      "title": "Spora ne suit encore aucun capteur",
+      "description": "Spora est relié à cette maison, mais aucun capteur n’est choisi : aucun relevé n’est envoyé. Ouvrez l’application Spora pour choisir les capteurs qu’il suit.\n\nCet avis disparaît de lui-même dès que Spora suit au moins un capteur."
+    },
+    "update_required": {
+      "title": "Spora doit être mis à jour",
+      "description": "Spora n’accepte plus cette version de son intégration : aucun relevé n’est envoyé pour l’instant. Mettez Spora à jour dans Home Assistant, puis redémarrez ; votre liaison et vos choix sont conservés."
+    },
+    "update_recommended": {
+      "title": "Une mise à jour de Spora est disponible",
+      "description": "Une version plus récente de l’intégration Spora est disponible. Spora continue de fonctionner ; mettez-la à jour quand vous le pourrez."
+    }
+  }
+}
