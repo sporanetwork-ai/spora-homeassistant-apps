@@ -1,7 +1,7 @@
 """Constants for the Spora integration."""
 
 DOMAIN = "spora"
-VERSION = "0.8.3"
+VERSION = "0.8.4"
 
 # The integration is a public client: this id is all it presents when linking.
 CLIENT_ID = "spora-home-assistant"

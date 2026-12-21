@@ -5,9 +5,9 @@
 # Spora installer.
 #
 # Puts the Spora integration in place, tells the member what to do next through
-# Home Assistant's own notifications, makes Spora appear as "Discovered" once
-# Home Assistant has loaded it, and stops when Spora is linked. "Stopped" is
-# this app's normal state: it runs only to install or update.
+# Home Assistant's own notifications, makes Spora appear as "Discovered" after
+# the restart, and stops when Spora is linked. "Stopped" is this app's normal
+# state: it runs only to install or update.
 #
 # Every call here stays inside this Home Assistant (the Supervisor and Home
 # Assistant itself). Nothing is sent to Spora, and nothing is read from it.
@@ -107,17 +107,19 @@ else
   echo "Now restart Home Assistant (Settings → System). This app waits for it."
 fi
 
-if ! wait_until loaded; then
-  echo "Home Assistant has not loaded Spora after a day. Start this app again after a restart."
+# Announce Spora now, before the restart. The Supervisor keeps the announcement
+# and Home Assistant reads the kept ones each time it starts – by then the files
+# above are in place, so Spora shows as "Discovered". (Waiting for Home Assistant
+# to load Spora first would never end: it loads Spora only once it is linked.)
+if linked; then
+  echo "Spora is linked. This app stops here: 'Stopped' is its normal state."
   exit 0
 fi
-
-# Home Assistant knows Spora now: make it appear as "Discovered".
 supervisor /discovery -X POST -d '{"service": "spora", "config": {"installer": true}}' >/dev/null \
   || echo "Could not announce Spora; add it from Settings → Devices & services → Add integration."
 
 if core /config/config_entries/entry >/dev/null 2>&1; then
-  echo "Waiting for Spora to be linked (Settings → Devices & services → Discovered)."
+  echo "Waiting for Spora to be linked (after the restart: Settings → Devices & services → Discovered)."
 else
   echo "This app cannot see whether Spora is linked; it will stop by itself within a day."
 fi
