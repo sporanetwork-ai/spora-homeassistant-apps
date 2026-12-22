@@ -1,5 +1,6 @@
 {
   "config": {
+    "flow_title": "{name}",
     "step": {
       "reauth_confirm": {
         "title": "Relier Spora à nouveau",
@@ -11,7 +12,7 @@
       }
     },
     "abort": {
-      "not_configured": "Spora pour Home Assistant est en phase de test et n'est pas encore ouvert.",
+      "not_configured": "La section spora de configuration.yaml n’est pas utilisable. Corrigez-la ou supprimez-la, puis redémarrez Home Assistant.",
       "already_configured": "Cette maison Spora est déjà reliée.",
       "reauth_successful": "Spora est de nouveau relié.",
       "wrong_home": "Ce n'est pas la maison Spora reliée précédemment.",
@@ -22,7 +23,6 @@
       "user_rejected_authorize": "La liaison a été annulée.",
       "authorize_url_timeout": "Impossible de préparer le lien vers Spora.",
       "no_url_available": "Home Assistant doit connaître sa propre adresse pour relier Spora.",
-      "missing_configuration": "Spora pour Home Assistant est en phase de test et n'est pas encore ouvert.",
       "single_instance_allowed": "Spora est déjà configuré."
     },
     "create_entry": {

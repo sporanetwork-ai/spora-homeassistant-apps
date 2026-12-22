@@ -1,13 +1,13 @@
 name: "Spora installer"
-version: "0.8.4"
+version: "0.8.5"
 slug: spora_installer
-description: "Puts the Spora integration into Home Assistant (early testing). Spora only reads: it never controls anything."
+description: "Puts the Spora integration into Home Assistant (by invitation for now). Spora only reads: it never controls anything."
 url: "https://sporanetwork.ai"
 arch:
   - aarch64
   - amd64
 startup: application
-boot: manual
+boot: auto
 init: false
 homeassistant_api: true
 discovery:

@@ -1,7 +1,7 @@
 # Spora installer for Home Assistant
 
-> **Early testing – not open yet.** The installer works, but the Spora
-> integration it installs cannot be linked to a Spora home today.
+> **By invitation for now.** Anyone can install Spora, but only invited Spora
+> homes can link their Home Assistant today. We will say here when it opens.
 
 This repository holds one Home Assistant app: the **Spora installer**. It puts
 the [Spora integration](https://github.com/sporanetwork-ai/spora-homeassistant)

@@ -7,19 +7,20 @@ import logging
 from typing import Any
 
 from aiohttp import ClientError
+import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryError, HomeAssistantError
 from homeassistant.helpers import config_entry_oauth2_flow, issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from .api import SporaApi, SporaApiError, SporaAuthError
 from .const import CLIENT_ID, CONF_APP_URL, CONF_CONNECTOR_URL, CONF_TOKEN_URL, DOMAIN, ISSUE_NO_SENSORS, URL_KEYS
-from .logic import revoke_url_for
-from .oauth import SporaOAuth2Implementation
+from .logic import revoke_url_for, usable_url
+from .oauth import SporaOAuth2Implementation, spora_app_url, spora_urls
 from .uploader import SporaUploader
 
 _LOGGER = logging.getLogger(__name__)
@@ -31,33 +32,34 @@ type SporaConfigEntry = ConfigEntry[SporaUploader]
 PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
 
 
-def read_urls(config: ConfigType) -> dict[str, str] | None:
-    """Where Spora is, from configuration.yaml; None when incomplete."""
-    section: Any = config.get(DOMAIN)
-    if not isinstance(section, dict):
-        return None
-    urls = {key: section.get(key) for key in URL_KEYS}
-    if not all(isinstance(v, str) and v.startswith(("http://", "https://")) for v in urls.values()):
-        _LOGGER.error("Spora needs %s in configuration.yaml", ", ".join(URL_KEYS))
+# The section is optional and checked by `read_urls`, never refused as a whole:
+# a mistake in it must stop Spora, not send a test home to the real addresses.
+CONFIG_SCHEMA = vol.Schema({vol.Optional(DOMAIN): object}, extra=vol.ALLOW_EXTRA)
+
+
+def read_urls(section: Any) -> dict[str, str] | None:
+    """Where Spora is, from the section in configuration.yaml; None when it cannot be used."""
+    urls = {key: section.get(key) for key in URL_KEYS} if isinstance(section, dict) else {}
+    if not urls or not all(usable_url(v) for v in urls.values()):
+        _LOGGER.error(
+            "The spora section in configuration.yaml needs %s, with https outside the local network", ", ".join(URL_KEYS)
+        )
         return None
     return {key: value.rstrip("/") for key, value in urls.items()}
 
 
-def read_app_url(config: ConfigType) -> str | None:
-    """The Spora app's address, when configuration.yaml names one."""
-    section: Any = config.get(DOMAIN)
+def read_app_url(section: Any) -> str | None:
+    """The Spora app's address, when the section names one."""
     value = section.get(CONF_APP_URL) if isinstance(section, dict) else None
-    if isinstance(value, str) and value.startswith(("http://", "https://")):
-        return value.rstrip("/")
-    return None
+    return value.rstrip("/") if usable_url(value) else None
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Remember where Spora is."""
-    urls = read_urls(config)
-    if urls:
-        hass.data.setdefault(DOMAIN, {})["urls"] = urls
-        hass.data[DOMAIN]["app_url"] = read_app_url(config)
+    """Other addresses than Spora's own, when configuration.yaml names them."""
+    if section := config.get(DOMAIN):
+        data = hass.data.setdefault(DOMAIN, {})
+        data["urls"] = read_urls(section)
+        data["app_url"] = read_app_url(section)
     return True
 
 
@@ -67,9 +69,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SporaConfigEntry) -> boo
     Returns True: Home Assistant up to 2026.10 requires a boolean here, and
     newer versions still accept one from a custom integration.
     """
-    urls = hass.data.get(DOMAIN, {}).get("urls")
+    urls = spora_urls(hass)
     if not urls:
-        raise ConfigEntryAuthFailed("Spora for Home Assistant is in early testing and not open yet")
+        raise ConfigEntryError("The spora section in configuration.yaml cannot be used")
     config_entry_oauth2_flow.async_register_implementation(hass, DOMAIN, SporaOAuth2Implementation(hass, urls))
     implementation = await config_entry_oauth2_flow.async_get_config_entry_implementation(hass, entry)
     session = config_entry_oauth2_flow.OAuth2Session(hass, entry, implementation)
@@ -104,7 +106,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SporaConfigEntry) -> boo
 
     api = SporaApi(async_get_clientsession(hass), urls[CONF_CONNECTOR_URL], token, renew)
     uploader = SporaUploader(hass, entry, api)
-    uploader.app_url = hass.data.get(DOMAIN, {}).get("app_url")
+    uploader.app_url = spora_app_url(hass)
     entry.runtime_data = uploader
     entry.async_on_unload(uploader.async_stop)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -128,7 +130,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: SporaConfigEntry) -> No
     is a courtesy: when Spora cannot be reached, the removal still goes through.
     """
     ir.async_delete_issue(hass, DOMAIN, ISSUE_NO_SENSORS)
-    urls = hass.data.get(DOMAIN, {}).get("urls") or {}
+    urls = spora_urls(hass) or {}
     refresh_token = (entry.data.get("token") or {}).get("refresh_token")
     url = revoke_url_for(urls.get(CONF_TOKEN_URL, ""))
     if not url or not refresh_token:

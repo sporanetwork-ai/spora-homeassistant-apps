@@ -1,7 +1,7 @@
 # Spora installer
 
-> **Early testing – Spora for Home Assistant is not open yet.** This app works,
-> but the Spora integration it installs cannot be linked to a Spora home today.
+> **By invitation for now.** Anyone can install this app, but only invited Spora
+> homes can link their Home Assistant today.
 
 This app puts the **Spora** integration into your Home Assistant, so you do not
 have to copy files or sign in to GitHub.
@@ -13,7 +13,8 @@ have to copy files or sign in to GitHub.
 3. After the restart, makes Spora appear under **Settings → Devices & services**
    as *Discovered*. Choose **Add**, then sign in to Spora and pick your home.
 4. Waits until Spora is linked (a day at most), then stops. **"Stopped" is this
-   app's normal state**: it runs only to install or update Spora.
+   app's normal state**: it runs only to install or update Spora. It also starts
+   with your machine, and stops at once when Spora is already linked.
 
 ## Updating Spora
 
@@ -55,7 +56,8 @@ In detail:
 
 ## Removing
 
-Uninstalling this app does not remove Spora. To remove Spora, delete it under
+Uninstalling this app does not remove Spora. To remove Spora, uninstall this app
+first (it would put Spora back when your machine starts), delete Spora under
 **Settings → Devices & services**, then delete the `custom_components/spora`
 folder and restart Home Assistant.
 
@@ -63,9 +65,9 @@ folder and restart Home Assistant.
 
 # Installateur Spora
 
-> **Phase de test – Spora pour Home Assistant n'est pas encore ouvert.** Cette
-> application fonctionne, mais l'intégration Spora qu'elle installe ne peut pas
-> encore être reliée à une maison Spora.
+> **Sur invitation pour l'instant.** Tout le monde peut installer cette
+> application, mais seules les maisons Spora invitées peuvent relier leur Home
+> Assistant aujourd'hui.
 
 Cette application installe l'intégration **Spora** dans votre Home Assistant,
 sans copier de fichiers ni vous connecter à GitHub.
@@ -79,7 +81,8 @@ sans copier de fichiers ni vous connecter à GitHub.
    choisissez votre maison.
 4. Elle attend que Spora soit relié (un jour au plus), puis s'arrête.
    **« Arrêté » est l'état normal de cette application** : elle ne fonctionne
-   que pour installer ou mettre à jour Spora.
+   que pour installer ou mettre à jour Spora. Elle démarre aussi avec votre
+   machine, et s'arrête aussitôt si Spora est déjà relié.
 
 ## Mettre à jour Spora
 
@@ -130,5 +133,6 @@ En détail :
 ## Supprimer
 
 Désinstaller cette application ne supprime pas Spora. Pour supprimer Spora,
-supprimez-le dans **Paramètres → Appareils et services**, puis supprimez le
-dossier `custom_components/spora` et redémarrez Home Assistant.
+désinstallez d'abord cette application (elle le remettrait au démarrage de votre
+machine), supprimez Spora dans **Paramètres → Appareils et services**, puis
+supprimez le dossier `custom_components/spora` et redémarrez Home Assistant.

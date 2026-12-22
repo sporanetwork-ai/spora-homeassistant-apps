@@ -9,6 +9,10 @@
 # the restart, and stops when Spora is linked. "Stopped" is this app's normal
 # state: it runs only to install or update.
 #
+# It also starts with the machine: Home Assistant shows "Discovered" only for an
+# app that is running, so without this a reboot before linking loses the card.
+# Once Spora is linked, that start finds nothing to do and stops at once.
+#
 # Every call here stays inside this Home Assistant (the Supervisor and Home
 # Assistant itself). Nothing is sent to Spora, and nothing is read from it.
 SRC=/payload/spora
@@ -16,6 +20,7 @@ DEST=/homeassistant/custom_components/spora
 STAGE=/homeassistant/.spora_installer
 STEP_SECONDS=30
 MAX_WAIT_SECONDS=86400
+MAX_START_SECONDS=600
 
 # How this app talks to Home Assistant and to the Supervisor. Both hand an app
 # a local socket (the Supervisor reports an app that still uses the older way,
@@ -51,6 +56,18 @@ notify() { # <title> <message>
     || echo "Could not create the notification."
 }
 
+# Home Assistant is up, not still starting: before that it cannot say whether it
+# knows Spora or whether Spora is linked, and this app would guess wrong.
+running() {
+  core /config 2>/dev/null | jq -e '(.state // "RUNNING") == "RUNNING"' >/dev/null 2>&1
+}
+
+# Home Assistant started after the files were put in place: it lists Spora among
+# the integrations it can set up, linked or not (it reads the folder once, at start).
+known() {
+  core /config/config_entries/flow_handlers 2>/dev/null | jq -e 'index("spora")' >/dev/null 2>&1
+}
+
 loaded() {
   core /config 2>/dev/null | jq -e '.components | index("spora")' >/dev/null 2>&1
 }
@@ -60,10 +77,11 @@ linked() {
     | jq -e 'map(select(.domain == "spora")) | length > 0' >/dev/null 2>&1
 }
 
-wait_until() { # <test> ; false when the longest wait is over
+wait_until() { # <test> [longest wait in seconds] ; false when the wait is over
+  longest=${2:-$MAX_WAIT_SECONDS}
   waited=0
   until "$1"; do
-    if [ "$waited" -ge "$MAX_WAIT_SECONDS" ]; then return 1; fi
+    if [ "$waited" -ge "$longest" ]; then return 1; fi
     sleep "$STEP_SECONDS"
     waited=$((waited + STEP_SECONDS))
   done
@@ -72,10 +90,10 @@ wait_until() { # <test> ; false when the longest wait is over
 result=$(/install_integration.sh "$SRC" "$DEST" "$STAGE") || { echo "The copy failed."; exit 1; }
 echo "Spora integration: $result"
 if [ -S "${HOMEASSISTANT_API_SOCKET:-}" ]; then way="its local socket"; else way="the older token way"; fi
-if core /config >/dev/null 2>&1; then
+if wait_until running "$MAX_START_SECONDS"; then
   echo "Home Assistant answers this app (through $way)."
 else
-  echo "Home Assistant does not answer this app yet (through $way; it may be starting)."
+  echo "Home Assistant does not answer this app yet (through $way)."
 fi
 
 case "$(language)" in
@@ -94,8 +112,8 @@ case "$(language)" in
 esac
 
 # A restart is needed whenever the files are there but Home Assistant has not
-# loaded them – also when this app is started a second time before the restart.
-if loaded; then
+# read them – also when this app is started a second time before the restart.
+if loaded || known; then
   case "$result" in
     updated*)
       notify "$UPDATED_TITLE" "$UPDATED_TEXT"

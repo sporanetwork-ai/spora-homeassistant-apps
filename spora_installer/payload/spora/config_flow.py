@@ -11,7 +11,7 @@ from homeassistant.helpers.config_entry_oauth2_flow import AbstractOAuth2FlowHan
 from homeassistant.helpers.service_info.hassio import HassioServiceInfo
 
 from .const import DOMAIN
-from .oauth import SporaOAuth2Implementation
+from .oauth import SporaOAuth2Implementation, spora_app_url, spora_urls
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -29,7 +29,7 @@ class SporaConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
 
     @override
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        urls = self.hass.data.get(DOMAIN, {}).get("urls")
+        urls = spora_urls(self.hass)
         if not urls:
             return self.async_abort(reason="not_configured")
         self.flow_impl = SporaOAuth2Implementation(self.hass, urls)
@@ -38,6 +38,8 @@ class SporaConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
     async def async_step_hassio(self, discovery_info: HassioServiceInfo) -> ConfigFlowResult:
         """The Spora installer announced us ("Discovered"): ask before opening Spora's page."""
         await self._async_handle_discovery_without_unique_id()
+        # The name on the "Discovered" card: without one Home Assistant shows the domain, "spora".
+        self.context["title_placeholders"] = {"name": "Spora"}
         return await self.async_step_hassio_confirm()
 
     async def async_step_hassio_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -72,7 +74,7 @@ class SporaConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
             return self.async_update_reload_and_abort(self._get_reauth_entry(), data=data, title=title)
         self._abort_if_unique_id_configured()
         # The member's next step is in the Spora app: choosing what Spora follows.
-        if app_url := self.hass.data.get(DOMAIN, {}).get("app_url"):
+        if app_url := spora_app_url(self.hass):
             return self.async_create_entry(
                 title=title, data=data, description="open_app", description_placeholders={"app_url": app_url}
             )

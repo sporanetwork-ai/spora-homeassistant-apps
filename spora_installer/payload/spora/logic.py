@@ -13,8 +13,10 @@ from __future__ import annotations
 from collections import deque
 from datetime import datetime, timezone
 import hashlib
+from ipaddress import ip_address
 import json
 from typing import Any, Iterable
+from urllib.parse import urlsplit
 
 # The kinds Spora reads. Everything else never leaves Home Assistant.
 SENSOR_CLASSES = frozenset({"temperature", "humidity", "power", "energy"})
@@ -235,6 +237,31 @@ class StateQueue:
     def release(self) -> None:
         """The send failed: the items handed out wait again, and may be replaced."""
         self._on_its_way = 0
+
+
+def usable_url(url: object) -> bool:
+    """Whether Spora may be reached at this address: https, or plain http inside the local network.
+
+    The member's key travels to it, so over the internet only encrypted.
+    """
+    if not isinstance(url, str):
+        return False
+    try:
+        parts = urlsplit(url)
+        host = parts.hostname
+    except ValueError:
+        return False
+    if not host:
+        return False
+    if parts.scheme == "https":
+        return True
+    if parts.scheme != "http":
+        return False
+    try:
+        address = ip_address(host)
+    except ValueError:
+        return host == "localhost" or host.endswith(".local")
+    return address.is_private or address.is_loopback or address.is_link_local
 
 
 def revoke_url_for(token_url: str) -> str | None:

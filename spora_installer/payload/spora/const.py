@@ -1,21 +1,26 @@
 """Constants for the Spora integration."""
 
 DOMAIN = "spora"
-VERSION = "0.8.4"
+VERSION = "0.8.5"
 
 # The integration is a public client: this id is all it presents when linking.
 CLIENT_ID = "spora-home-assistant"
 
-# Where Spora is. Early testing: set in configuration.yaml, so nothing can
-# point at a real Spora server by accident.
+# Where Spora is. A `spora:` section in configuration.yaml may name other
+# addresses, for testing: then all three, and only https outside the local network.
 CONF_CONNECTOR_URL = "connector_url"
 CONF_AUTHORIZE_URL = "authorize_url"
 CONF_TOKEN_URL = "token_url"
 URL_KEYS = (CONF_CONNECTOR_URL, CONF_AUTHORIZE_URL, CONF_TOKEN_URL)
 # The Spora app, for the links out of Home Assistant ("Visit", and after linking).
-# Optional, and for early testing only: a constant once Spora for Home
-# Assistant opens.
+# Optional in that section.
 CONF_APP_URL = "app_url"
+SPORA_URLS = {
+    CONF_CONNECTOR_URL: "https://ha.sporanetwork.ai",
+    CONF_AUTHORIZE_URL: "https://link.sporanetwork.ai/oauth/ha/authorize",
+    CONF_TOKEN_URL: "https://link.sporanetwork.ai/oauth/ha/token",
+}
+SPORA_APP_URL = "https://app.sporanetwork.ai"
 
 # How often things happen (seconds).
 # Readings go out in one bundle at most once a minute, and only when a followed

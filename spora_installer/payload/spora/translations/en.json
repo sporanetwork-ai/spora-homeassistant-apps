@@ -1,5 +1,6 @@
 {
   "config": {
+    "flow_title": "{name}",
     "step": {
       "reauth_confirm": {
         "title": "Link Spora again",
@@ -11,7 +12,7 @@
       }
     },
     "abort": {
-      "not_configured": "Spora for Home Assistant is in early testing and not open yet.",
+      "not_configured": "The spora section in configuration.yaml cannot be used. Correct it or remove it, then restart Home Assistant.",
       "already_configured": "This Spora home is already linked.",
       "reauth_successful": "Spora is linked again.",
       "wrong_home": "That is a different Spora home than the one linked before.",
@@ -22,7 +23,6 @@
       "user_rejected_authorize": "Linking was cancelled.",
       "authorize_url_timeout": "Could not prepare the link to Spora.",
       "no_url_available": "Home Assistant needs its own address set to link Spora.",
-      "missing_configuration": "Spora for Home Assistant is in early testing and not open yet.",
       "single_instance_allowed": "Spora is already set up."
     },
     "create_entry": {
